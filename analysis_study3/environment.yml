@@ -1,0 +1,19 @@
+# Entorno del Estudio 3 (distinto de osim37: aquí no se usa la API de OpenSim)
+# Crear: conda env create -f environment.yml
+name: study3
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy=2.4.6
+  - pandas=3.0.6
+  - scipy=1.17.1
+  - matplotlib=3.11.2
+  - seaborn=0.13.2
+  - statsmodels=0.15.0
+  - openpyxl=3.1.5
+  - pytest
+  - pip
+  - pip:
+      - spm1d==0.4.54
+      - pingouin==0.7.0
