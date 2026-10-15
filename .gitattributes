@@ -1,0 +1,2 @@
+# Los scripts de shell deben conservar LF (si no, bash lee "" en los nombres)
+validation/*.sh text eol=lf
