@@ -67,3 +67,27 @@ KINEMATIC_VARS = [
 ]
 
 SEED = 42
+
+# ------------------------------------------------------------------------------
+# Fase 1 — extracción de curvas
+# ------------------------------------------------------------------------------
+# Los plot_all_patients_*_save_data.m normalizan a linspace(0, 100, 100) (100 puntos,
+# NO 101) con interpolación lineal sobre (t - t0)/(tN - t0)*100. Se replica tal cual.
+N_POINTS = 100
+GRAVITY = 9.81
+
+# Regiones del contacto TF (tibia_cartilage.regional.*_<r>): el MATLAB toma 4 = medial
+# y 5 = lateral (columnas 672+k / 675+k). Se verifica por sujeto con el COP en z
+# (z crece hacia lateral en el modelo derecho): COP_z(4) < COP_z(5).
+TF_REGION_MEDIAL = 4
+TF_REGION_LATERAL = 5
+TF_CONTACT_PREFIX = "tf_contact.tibia_cartilage"
+PF_CONTACT_PREFIX = "pf_contact.patella_cartilage"
+NO_CONTACT_SENTINEL = -1000.0   # el ForceReporter escribe -1000 en el COP sin contacto
+
+# Coordenadas del lado derecho en *_values.sto (las mismas que
+# plot_all_patients_kinematics_save_data.m)
+KINEMATIC_COORDS = [
+    "knee_flex_r", "knee_add_r", "knee_rot_r", "knee_tx_r", "knee_ty_r", "knee_tz_r",
+    "pf_flex_r", "pf_rot_r", "pf_tilt_r", "pf_tx_r", "pf_ty_r", "pf_tz_r",
+]
