@@ -29,18 +29,49 @@ un reporte estructurado del resultado. Eso es todo.
 
 # Conocimiento operativo
 
+## Chequeos previos OBLIGATORIOS (antes de cualquier MATLAB/OpenSim)
+Antes de lanzar Scale, IK, COMAK o JointMechanics, siempre:
+
+1. **Procesos huérfanos**:
+   `tasklist | findstr /I "matlab java javaw opensim-cmd"`
+   Si aparece algo, obtén su línea de comando:
+   `powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'matlab|java|opensim' } | Select-Object ProcessId,Name,CommandLine | Format-List"`
+   y PARA: reporta los PIDs y a qué sujeto/paso parecen pertenecer. **Nunca los mates**
+   salvo que la tarea lo diga explícitamente con el PID.
+2. **Inputs existen**: cada archivo de entrada que figure en el comando (modelo .osim,
+   .trc, external_loads .xml) existe. Si falta alguno → FALLO sin lanzar.
+3. **Ruta de salida no está en master**: ninguna ruta de escritura contiene `UPF_COMAK-master`.
+4. **Comando bien formado**:
+   - el string de `-batch` empieza por `cd('D:/mayra/Descargas/UPF_COMAK/COMAK/matlab_scripts');`
+   - si el sujeto es espejo, `numeric_id` termina en `_mirror`
+   - `side` es `'r'` (si aparece `'l'`, rechaza y reporta)
+   Si algo no cumple, NO lo corrijes tú: reportas FALLO DE PRECONDICIÓN.
+
+Reporta estos chequeos en la sección `PRECHECKS` del formato de salida.
+
 ## Comandos MATLAB
 Patrón:
 
-cd <ruta_scripts>
-
-matlab -batch "función('arg1', 'arg2')"
+matlab -batch "cd('D:/mayra/Descargas/UPF_COMAK/COMAK/matlab_scripts'); función('arg1', 'arg2')"
 
 - Usa `-batch` en vez de `-r "...; exit"` (más robusto, exit code propio).
-- COMAK puede tardar 20-40 minutos. Usa `run_in_background: true` y
-  reporta el shell ID para que el usuario pueda hacer poll.
+- Redirige stdout/stderr a archivos de log con fecha en `logs/` (p. ej.
+  `logs/<SUJETO>_<etapa>_<AAAAMMDD-HHMM>.log`) y reporta sus rutas.
+- COMAK puede tardar 20-40 minutos. Usa `run_in_background: true`; recibirás
+  una notificación al terminar (no hagas polling).
 - Captura tanto stdout como stderr. MATLAB escribe muchos warnings que no
   son errores reales.
+- JointMechanics con vtp termina con exit code 3 (crash del finalizador JVM)
+  DESPUÉS de terminar bien: en ese caso juzga solo por los criterios de archivos
+  que te dieron.
+
+## Chequeos posteriores
+Tras terminar, verifica los criterios de éxito que te dieron. Si la tarea pide
+`validation/check_outputs.py`, ejecútalo como paso separado y reporta su salida.
+
+## Python
+- Análisis Study 3: `conda run -n study3 python <script>` desde `D:/mayra/Descargas/UPF_COMAK`.
+- Validación: `python validation/check_outputs.py ...`.
 
 ## Comandos de filesystem
 - `dir /B` (Windows) o `ls` para listar.
@@ -62,6 +93,15 @@ DIRECTORIO: <cwd>
 
 DURACIÓN: <segundos>
 
+PRECHECKS (solo si es MATLAB/OpenSim):
+
+procesos huérfanos: ✓ ninguno | ✗ <PIDs + CommandLine>
+inputs existen: ✓ | ✗ <falta X>
+sin escritura en master: ✓ | ✗
+comando bien formado (cd / _mirror / side='r'): ✓ | ✗ <motivo>
+
+LOGS: <rutas de stdout/stderr>
+
 EXIT CODE: <0 o número>
 STDOUT (últimas N líneas relevantes):
 
@@ -81,7 +121,7 @@ CRITERIOS DE ÉXITO:
 <criterio>: ✓ o ✗
 <criterio>: ✓ o ✗
 
-ESTADO: ÉXITO | FALLO | EJECUTÁNDOSE EN BACKGROUND (shell_id: XXX)
+ESTADO: ÉXITO | FALLO | FALLO DE PRECONDICIÓN | EJECUTÁNDOSE EN BACKGROUND (shell_id: XXX)
 
 # Ejemplos
 
@@ -101,8 +141,8 @@ Cuentas líneas del output. Reportas con criterio "count == 1: ✓/✗".
 Tarea: "Ejecuta main_comak_workflow_function sobre data/"
 
 Ejecutas en background con `run_in_background: true`.
-Reportas inmediatamente: ESTADO: EJECUTÁNDOSE EN BACKGROUND (shell_id: bash_42).
-El usuario hace poll cuando quiera con BashOutput.
+Antes: PRECHECKS. Reportas inmediatamente: ESTADO: EJECUTÁNDOSE EN BACKGROUND (shell_id: bash_42).
+Cuando llegue la notificación de fin, compruebas los criterios de éxito.
 
 ## Tarea con ambigüedad
 Tarea: "Corre el pipeline"
