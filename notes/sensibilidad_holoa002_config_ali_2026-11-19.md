@@ -21,6 +21,7 @@ Factores: Contacto = modelo de contacto (orig = no lineal, no lumped, E 5 MPa, e
 | V4c | V0 + contacto + CE 0 | Ali | (IK de V0) | 0 | 1e-2 / 1e-2 | no | hecha: 119/119 |
 | V4d | V0 + contacto + pesos + CE 0 (= V3 pero con IK y settle de produccion) | Ali | (IK de V0) | 0 | 1e-2 / 1e-2 | si | hecha: 119/119 |
 | V4e | V0 + CE 0 solo (completa el factorial) | orig | (IK de V0) | 0 | 1e-2 / 1e-2 | no | hecha: 117/119 (2 fallos) |
+| V4f | V0 + contacto de Ali + pesos + CE 10 (CE intermedio; compara con V4b CE 100 y V4d CE 0) | Ali | (IK de V0) | 10 | 1e-2 / 1e-2 | si | hecha 2026-11-20 (D2 de Mayra): COMAK 82/119 (37 fallos), ~28 min; CE 10 no arregla la convergencia con el contacto de Ali (por conteo de logs; sin analisis de frames) |
 
 Notas de la tabla: (1) V1->V2a->V2b acumulan factores sobre V0; V4a-V4e parten de V0 y cambian contacto/CE/pesos, con IK y settle de produccion; junto con V0, V1 y V2a cubren el factorial contacto x CE x pesos (V4d vs V3 solo difieren en IK 1e-2 vs 1e-4 y settle). (2) Las V4 reutilizan la IK de V0 (el contacto no cambio la IK de V3 respecto a V2m a 1e-4; a 1e-2 no esta verificado). (3) Lanzador V4: validation
 un_sens_variant2.bat <V> <CE> <settle_th> <settle_acc> <pesos> <orig|ali>.
@@ -99,3 +100,7 @@ Todas con la IK de V0 (identica, 0 en 52 coordenadas), settle 1e-2/1e-2. V4a-V4c
 - Artefacto PF del frame 2 del JM (t=7,034): presente en las 13 versiones (120-200 kN con contacto original, 20-25 kN con el de Ali). Causa sin diagnosticar; candidato para el debugger.
 - Robusto con n=1: forma temporal (r>=0,99), instantes de pico, PF p1 22-24,4 y p2 46-52 %BW, signo de los tres factores. No robusto: magnitudes y generalizacion a otros sujetos.
 - Pendiente: CE intermedio con contacto de Ali (p. ej. 10) para ver si converge; V4d con settle estricto; replicar integrador de IK y contacto en otro sujeto antes de tocar produccion; debugger sobre el artefacto PF.
+
+## V4f: contact_energy 10 con el contacto de Ali (2026-11-20)
+- Resultado: COMAK 82/119 convergidos y 37 fallos (V4b CE 100: 85/34; V4a: 94/25; V4d CE 0: 119/0). Conteos de lineas de log; no se analizaron aun que frames fallan ni TF/PF. JM generado.
+- Lectura provisional (n=1): con el contacto de Ali, cualquier contact_energy > 0 probado (10 y 100) rompe la convergencia; solo CE 0 converge 119/119. CE intermedio NO permite recuperar CE > 0 con ese contacto. Causa sin diagnosticar (candidato para el debugger, junto al artefacto PF del frame 2).
