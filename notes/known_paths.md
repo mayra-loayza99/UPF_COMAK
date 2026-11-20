@@ -49,3 +49,11 @@
 - Herramientas nuevas en el workspace: validation\measure_marker_error.py, validation\fix_markers_from_trc.py
 - Modelo mio corregido: D:\mayra\osim_work\S207\scaled_mine\S207_scaled_left_mkfix.osim
 - Resumen completo: notes\s207_pipeline_resultados_2026-11-18.md
+
+## Sensibilidad HOLOA_002 (2026-11-19)
+- Nota: notes/sensibilidad_holoa002_config_ali_2026-11-19.md (variantes, decisiones, resultados)
+- Resultados: COMAK\results\HOLOA_002 (V0, no tocar) y HOLOA_002_sens{V0r,V1,V2a,V2b,V2k,V2m,V3}; settings en COMAK\inputs\HOLOA_002_sens<V>\
+- Modelo de contacto de Ali (copia): COMAK\data\HOLOA_002\model\model_HOLOA_002_sensV3.osim
+- Scripts: COMAK\matlab_scripts\sens_run_ik.m, sens_configurar_comak_base.m, sens_run_comak.m; validation\run_sens_variant.bat, run_sens_chain_ik2.bat
+- Analisis: D:\mayra\osim_work\sens_holoa002\analysis\ (informe final: V3\informe_final_sensibilidad_HOLOA002.txt, tabla V3\tabla_final.csv)
+- Logs: logs\sens_<V>_{ik,comak,jm}.log

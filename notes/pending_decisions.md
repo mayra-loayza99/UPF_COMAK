@@ -471,6 +471,16 @@ otro trial.
 - Scripts de Ali y Gloria: 0 (Ali EMG: 25). exampleWalking del Starter Pack: 0 y pf_flex se desacopla en balanceo (hipotesis debil, NO probada; tambien cambian ventana y settle).
 - Mayra: el original tambien tenia 0; es un parametro para probar sensibilidad. No se sabe si alguna simulacion fallo por tener 0.
 - Pendiente: (1) revisar git/XML por sujeto para ver si alguna corrida uso 0; (2) prueba de sensibilidad 0/10/100 en un sujeto con compare_contact_energy_weight; (3) preguntar a Ali por que 0.
+- ACTUALIZACION 2026-11-19: hecha la sensibilidad en HOLOA_002 (V0->V3, ver notes/sensibilidad_holoa002_config_ali_2026-11-19.md). contact_energy 0 (con el resto igual) sube la convergencia de 112/119 a 118/119 y baja las iteraciones/frame de 6,5 a 4,8; TF p1 +10 %BW. No se probo 10. (1) y (3) siguen pendientes.
+
+## Sensibilidad HOLOA_002 vs configuracion de Ali: decisiones abiertas (2026-11-19)
+- Integrador de la IK de produccion (1e-2, run_ik.m:65): con 1e-4 TF p1 baja 24 %BW (335 -> 311) y cambia knee_flex hasta 6,5 deg. Decidir si se prueba en otro sujeto antes de cambiar el pipeline (no se ha cambiado). El integrador 1e-6 tarda >77 min solo en el asentamiento: no probado.
+- Pesos musculares de Ali (-33 %BW en TF p1): decidir si pasan a produccion (la copia sens_run_comak.m ya los aplica con glmed2 corregido).
+- contact_energy 0 y settle 1e-4/1e-6: contact_energy 0 mejora la convergencia; el settle estricto no aporta nada medible (y duplica el tiempo de settle).
+- Contacto de Ali (lineal, lumped, E=1e7 Pa, espesor fijo): con CE 0 sube TF p1 +10 a +13 %BW y converge 119/119 con menos iteraciones; con CE 100 NO converge bien (V4a 94/119, V4b 85/119, 30-36 min de COMAK). Presion y area no comparables con el contacto original (si lo son entre variantes con el mismo contacto). Decidir cual usar en Study 3.
+- Factorial contacto x CE x pesos hecho (V4a-V4e, 2026-11-20; ver sensibilidad_holoa002_config_ali_2026-11-19.md): efectos aditivos; pesos -33 a -40 %BW, contacto Ali +10 a +13, CE 0 +10 a +15 (solo celdas convergidas). PF casi insensible. Pendientes: CE intermedio (p. ej. 10) con contacto de Ali; V4d con settle estricto; replicar en otro sujeto; debugger sobre el artefacto PF del frame 2 del JM (en las 13 versiones; 120-200 kN con contacto original, 20-25 kN con el de Ali).
+- Pendientes de prueba: barrido de IK 70 frente a 100; cargas externas y pesos de marcadores de Ali; V0 con solo el contacto de Ali; artefacto PF del frame 2 del JM (en todas las variantes, sin diagnosticar).
+- run_sens_chain_ik.bat no detecta el fallo de MATLAB en la IK y sigue con COMAK sobre una IK inexistente (visto al cancelar V2); usar run_sens_chain_ik2.bat y vigilar el log de IK.
 
 ## S207 (2026-11-18): decisiones tomadas
 - Modelo de Ali: marcadores T10/C7/CLAV NO se modifican (referencia). Mi escalado: RSHO/LSHO corregidos en copia _mkfix.
