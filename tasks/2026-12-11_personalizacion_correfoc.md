@@ -90,7 +90,10 @@ Esquema sbatch: prepers (std-cpu, 4 CPU, 16G, 1h, array %5); step4 (4 CPU, 16G, 
 - 2026-12-11 | Plan orchestrator | orchestrator | hecho | plan registrado aquí
 - 2026-12-11 | Paso 4 (copias parametrizadas) | code-writer | hecho (copias, sin probar) | personalisation/cluster/
 - 2026-12-11 | Revisión estática | debugger | hecho | 4 bloqueantes, ver sección Hallazgos
-- 2026-12-11 | Arreglos seguros (fix_fibula, staging, CRLF, tiempos, .gitattributes, README pendientes) | code-writer | lanzado tras aprobación de Mayra | personalisation/cluster/
+- 2026-12-11 | Arreglos seguros (fix_fibula, staging, CRLF, tiempos, .gitattributes, README pendientes) | code-writer | hecho (sin probar) | personalisation/cluster/
+- 2026-12-11 | Commit be203bb (19 archivos, solo cluster/.gitattributes/tasks) y push a analysis_study3 | principal | hecho | github mayra-loayza99/UPF_COMAK
+- 2026-12-11 | Pull en el cluster, comprobaciones de entorno (ver sección) | Mayra | hecho | MATLAB -batch OK en nodo de cómputo
+- 2026-12-11 | Mensaje al SIT (OpenSim+JAM, MeshLab, cuotas) | principal | redactado, pendiente de enviar | -
 
 ## Cambio de alcance (2026-12-11, decisión de Mayra)
 El pre-paso 4 (BCPD, Blender, QC, landmarks) se queda en el PC de Mayra (7-12 min/sujeto; 14 sujetos ya listos). Al cluster solo se suben los resultados (`lote_prepers\<S>\work\<S>\`, `config_step4_<S>.json`, landmarks) y corren los pasos 4-8. Por tanto NO hace falta código fuente de BCPD ni Blender en el cluster. `run_prepers.py` y `prepers.sbatch` quedan opcionales.
@@ -103,6 +106,19 @@ Las 8 copias son fieles a los originales (sin errores de sintaxis). Faltan cosas
 - B5: faltaban step5_parallel.py, matlab_tools/ y generic_right_updMuscPaths.osim en work/ (stage_work.sh, el .osim hay que subirlo a mano).
 - B1 y carrera de copytree solo afectan si prepers corre en el cluster (ya no).
 - Menores: CRLF en subjects.txt, tiempos (paso 5 a 12 h, 678 a 2 h), LD_LIBRARY_PATH, tkinter, javaclasspath de MATLAB, .gitattributes.
+
+## Comprobaciones en el cluster (2026-12-11, hechas por Mayra)
+- Repo clonado en ~/UPF_COMAK (estaba en main; se cambió a analysis_study3, commit be203bb). El repo en main trae un SDK de OpenSim para Windows (.dll/.exe): no sirve en Linux.
+- Hosts: correfoc-01 (terminal/sbatch), correfoc-vs (VS Code; es donde se ejecuta la sesión de trabajo, SO RHEL 9, Python 3.9.25), correfoc-ood (portal).
+- Slurm: std-cpu 27 nodos / 784 CPUs, MaxTime ilimitado (18 nodos libres a las 23:50). Particiones: std-cpu, high-cpu, std-gpu, high-gpu, mr-06, transfer. squeue vacío.
+- `srun ... --pty bash` falla (execve: bash no encontrado). Funciona `srun /bin/hostname` y el script `interactive -p std-cpu -c 2 -m 4 -t 00:15:00` (-m = GB por CPU; tiempo por defecto 6 h).
+- Sistema de módulos personalizado: usar `module spider X` (module avail no lista). Carga: `module load modulepath/UPF/apps && module load <modulo>`. El catálogo avisa de que el software está disponible en nodos de cómputo, no en el de login.
+- MATLAB/2026a: disponible en las 4 particiones. `matlab -batch "disp(version)"` OK en cr-00-01 (R2026a Update 2). Aviso inocuo: no encuentra $documents/MATLAB (fijar MATLAB_PREFDIR para el javaclasspath de JAM).
+- Apptainer 1.5.2 (4 particiones) y 1.4.2-1.el8 (std-cpu, high-cpu); Miniconda3/25.7.0-2; Java 11/17/21/25.
+- Hay internet (conda.anaconda.org responde). No hay conda/mamba/cmake/swig/meshlabserver en el PATH del host; sí gcc.
+- NO hay módulo de OpenSim ni de MeshLab.
+- Scratch: sistema de ficheros 800T, 83 % usado (141T libres). Home: 50 GiB, usados 155 MiB. Cuota de scratch/projects: sin confirmar.
+- Scripts sbatch en LF (comprobado con `file`).
 
 ## Decisiones pendientes
 0. Añadir al mensaje del SIT: MeshLab (meshlabserver 2016.12 / meshlabxml) y cómo cargar el plugin JAM por nombre en Linux.
