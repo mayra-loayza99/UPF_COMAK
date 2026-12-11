@@ -1,0 +1,18 @@
+{
+  "directories": {
+    "femurbone": "{SUBJ}/Femur.stl",
+    "femurcartilage": "{SUBJ}/Femural_cartilage.stl",
+    "tibiabone": "{SUBJ}/Tibia.stl",
+    "tibiacartilage": "{SUBJ}/Tibial_cartilage.stl",
+    "landmarks": "{SUBJ}/{SUBJ}.xml",
+    "scaledmodel": "{SUBJ}/model_{SUBJ}_ali.osim"
+  },
+  "settings": {
+    "side": "Right",
+    "medialFemCondyle": "r.kneem",
+    "lateralFemCondyle": "r.knee1",
+    "flexionDeg": 0.0,
+    "pathPointSnapThresholdM": 0.01,
+    "outputSuffix": "_personalized_bcpd"
+  }
+}
